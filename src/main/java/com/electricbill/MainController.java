@@ -18,7 +18,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
-import javafx.stage.FileChooser;
 
 public class MainController {
 
@@ -158,23 +157,14 @@ public class MainController {
 			return;
 		}
 
-		FileChooser fileChooser = new FileChooser();
-		fileChooser.setTitle("Save Electric Bill");
 		String safeLastName = lastName == null || lastName.isBlank() ? "BILL" : lastName;
-		fileChooser.setInitialFileName(safeLastName + "_bill.txt");
-		fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
+		String fileName = safeLastName + "_bill.txt";
+		File rootDir = new File(System.getProperty("user.dir"));
+		File file = new File(rootDir, fileName);
 
-		File file = fileChooser.showSaveDialog(downloadBtn.getScene().getWindow());
-		if (file == null) {
-			statusLabel.setText("Save cancelled.");
-			return;
-		}
-
-		try {
-			FileWriter writer = new FileWriter(file);
+		try (FileWriter writer = new FileWriter(file)) {
 			writer.write(billContent);
-			writer.close();
-			statusLabel.setText("Bill saved as " + file.getName());
+			statusLabel.setText("Bill saved as " + file.getAbsolutePath());
 		} catch (IOException ex) {
 			statusLabel.setText("Failed to save bill. Please try again.");
 		}
